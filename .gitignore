@@ -1,0 +1,21 @@
+﻿# Secrets — MUST be excluded
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Project data (10 years of prices, trained models — huge, not source)
+data/
+logs/
+reports/
+ml/artifacts/
+
+# IDE / tools
+.vscode/
+.qodo/
+.pytest_cache/
