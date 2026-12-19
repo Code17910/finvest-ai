@@ -66,3 +66,6 @@ jobs:
             finvest predict --all
             finvest paper-auto
           fi
+
+      - name: Show portfolio
+        run: finvest portfolio
