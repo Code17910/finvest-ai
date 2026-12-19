@@ -11,6 +11,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   daily:
@@ -36,6 +37,7 @@ jobs:
           pip install -e ".[dev]"
 
       - name: Restore database and models
+        id: cache-restore
         uses: actions/cache@v4
         with:
           path: |
@@ -44,6 +46,17 @@ jobs:
           key: finvest-state-${{ github.run_id }}
           restore-keys: |
             finvest-state-
+
+      - name: Confirm DB state after restore
+        run: |
+          echo "Cache exact hit: ${{ steps.cache-restore.outputs.cache-hit }}"
+          ls -la data/ || true
+          ls -la ml/artifacts/ | head || true
+          if [ -f data/finvest.db ]; then
+            echo "RESULT: DB present after restore"
+          else
+            echo "RESULT: DB missing after restore"
+          fi
 
       - name: Run daily cycle
         run: |
@@ -61,7 +74,7 @@ jobs:
           else
             echo "DB found — running daily cycle"
             finvest init
-            finvest fetch-prices --all
+            finvest fetch-prices --all --period 1mo
             finvest compute-indicators --all
             finvest predict --all
             finvest paper-auto
